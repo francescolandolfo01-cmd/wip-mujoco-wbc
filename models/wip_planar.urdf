@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<robot name="wip_planar">
+
+  <link name="world"/>
+
+  <!-- x: traslazione dell'asse ruota lungo x, all'altezza r -->
+  
+  <joint name="x" type="prismatic">
+    <parent link="world"/>
+    <child link="cart"/>
+    <origin xyz="0 0 0.075" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit effort="1000" velocity="1000" lower="-1000" upper="1000"/>
+  </joint>
+
+  <link name="cart"/>
+
+  <!-- theta: pitch del corpo, revolute cart -> chassis, asse y, origine 0 0 0 -->
+  <joint name="theta" type="revolute">
+    <parent link="cart"/>
+    <child link="chassis"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="1000" velocity="1000" lower="-1000" upper="1000"/>
+  </joint>
+
+  <link name="chassis">
+    <inertial>
+      <origin xyz="0 0 0.264" rpy="0 0 0"/>
+      <mass value="88.1"/>
+      <inertia ixx="7.504334" ixy="0" ixz="0" iyy="7.504334" iyz="0" izz="7.504334"/>
+    </inertial>
+  </link>
+
+  <!-- psi: ruota relativa al corpo, revolute chassis -> wheel, asse y, origine 0 0 0 -->
+  <joint name="psi" type="revolute">
+    <parent link="chassis"/>
+    <child link="wheel"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="1000" velocity="1000" lower="-1000" upper="1000"/>
+  </joint>
+
+  <!-- wheel: mass 2.42, iyy 1.046e-2, ixx = izz 5.23e-3, origine 0 0 0 -->
+  <link name="wheel">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="2.42"/>
+      <inertia ixx="5.23e-3" ixy="0" ixz="0" iyy="1.046e-2" iyz="0" izz="5.23e-3"/>
+    </inertial>
+  </link>
+
+</robot>
