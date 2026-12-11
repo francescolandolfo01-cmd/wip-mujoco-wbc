@@ -2,10 +2,11 @@ import numpy as np
 import pinocchio as pin
 import mujoco
 
+IDX_RED = [0, 2, 3]   # x, theta, psi in qpos/qvel di MuJoCo (z escluso)
 R = 0.075
 L = 0.264
 M_B = 88.1
-I_B = 7.504334
+I_B = 1.364116
 M_W = 2.42
 I_W = 1.046e-2
 G = 9.81
@@ -24,14 +25,19 @@ def M_h_pin(model, data, q, v):
 
 def M_h_mj(m, d, q, v):
     # scrivi q e v in d.qpos[:] e d.qvel[:], poi mj_forward
-    d.qpos[:] = q
-    d.qvel[:] = v
+    idx = [0, 2, 3]   # posizioni di x, theta, psi in qpos/qvel di MuJoCo
+    d.qpos[:] = 0.0
+    d.qpos[IDX_RED] = q
+    d.qvel[:] = 0.0
+    d.qvel[IDX_RED] = v
     mujoco.mj_forward(m, d)
     # M: matrice di zeri nv x nv riempita con mujoco.mj_fullM(m, d, M)
     M=np.zeros((m.nv, m.nv))
     mujoco.mj_fullM(m, d, M)
+    M = M[np.ix_(IDX_RED, IDX_RED)]
     # h: d.qfrc_bias.copy()
     h = d.qfrc_bias.copy()
+    h = h[np.ix_(IDX_RED)]
     # return M, h
     return M, h
 
@@ -65,7 +71,6 @@ def main():
     data = model.createData()
     m = mujoco.MjModel.from_xml_path("models/wip_planar.xml")
     d = mujoco.MjData(m)
-
     q_r = np.array([0.4, 0.3])
     v_r = np.array([1.0, -0.5])
     q = T @ q_r
@@ -82,7 +87,7 @@ def main():
     print("err h pin-mj =", np.max(np.abs(h_pin - h_mj)))
 
     # 2. ridotte (phi, theta) vs formule a mano
-    M_r, h_r = reduce(M_pin, h_pin)                 # reduce(...) su quelli di Pinocchio
+    M_r, h_r = reduce(M_pin, h_pin)
     M_hd, h_hd = M_h_hand(q_r, v_r)               # M_h_hand(...)
     print("M_r =", M_r)
     print("h_r =", h_r)
@@ -93,7 +98,7 @@ def main():
     d.ctrl[0] = 1.0
     mujoco.mj_forward(m, d)
     print("qfrc_actuator =", d.qfrc_actuator)
-    print("S =", T.T @ d.qfrc_actuator)
+    print("S =", T.T @ d.qfrc_actuator[IDX_RED])
 
 
 if __name__ == "__main__":
