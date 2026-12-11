@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import mujoco
 import numpy as np
+import imageio
 
 from ccref.discretize import zoh
 from ccref.lqr import dlqr
@@ -45,6 +46,9 @@ def main() -> None:
     mujoco.mj_forward(m, d)
 
     t_log, phi_log, th_log, tau_log, e_log = [], [], [], [], []
+    renderer = mujoco.Renderer(m, 480, 640)
+    frames = []
+    FPS = 30
     while d.time < T_END:
         # stato dai "sensori": phi = psi + theta, phi_dot = psi_dot + theta_dot
         psi = d.qpos[3]
@@ -68,6 +72,11 @@ def main() -> None:
         th_log.append(d.qpos[2])
         tau_log.append(tau)
         e_log.append(d.qpos[0]-R*(d.qpos[3] + d.qpos[2]))
+        if len(frames) < d.time * FPS:
+            renderer.update_scene(d, camera="side")
+            frames.append(renderer.render())
+
+    imageio.mimsave("media/lqr_impulse.mp4", frames, fps=FPS)
 
     fig, ax = plt.subplots(4, 1, sharex=True, figsize=(8, 8))
     ax[0].plot(t_log, th_log); ax[0].set_ylabel("theta [rad]")
