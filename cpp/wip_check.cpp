@@ -26,8 +26,8 @@ ReducedDyn wipHand(const Eigen::Vector2d& qr, const Eigen::Vector2d& vr)
 {
     ReducedDyn out{};
     // theta = qr(1), theta_dot = vr(1)
-    double theta{0.3};
-    double theta_dot{-0.5};
+    double theta{qr[1]};
+    double theta_dot{vr[1]};
     // out.M(0, 0) = ...   out.M(0, 1) = ...   out.M(1, 0) = ...   out.M(1, 1) = ...
     out.M(0, 0)=(kMb + kMw)*kR*kR + kIw;
     out.M(0, 1) = kMb*kR*kL*std::cos(theta);
@@ -35,7 +35,7 @@ ReducedDyn wipHand(const Eigen::Vector2d& qr, const Eigen::Vector2d& vr)
     out.M(1, 1) = kIb + kMb*kL*kL;
     // out.h(0) = ...      out.h(1) = ...
     out.h(0) = -kMb*kR*kL*std::sin(theta)*theta_dot*theta_dot;
-    out.h(1) = -kMb*kG*kL*sin(theta);
+    out.h(1) = -kMb*kG*kL*std::sin(theta);
     return out;
 }
 
@@ -95,5 +95,6 @@ int main()
         return 0;
     }
     else
+        std::cout << "FAIL" << '\n';
         return 1;
 }
